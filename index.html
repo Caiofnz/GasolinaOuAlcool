@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gasolina ou Álcool? - Calculadora de Combustível</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 20% 50%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(72, 198, 239, 0.3) 0%, transparent 50%);
+            animation: float 20s infinite ease-in-out;
+            pointer-events: none;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(-50px, -50px); }
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.98);
+            -webkit-backdrop-filter: blur(20px);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 40px 35px;
+            max-width: 480px;
+            width: 100%;
+            box-shadow: 0 30px 90px rgba(0, 0, 0, 0.5),
+                        0 0 0 1px rgba(255, 255, 255, 0.1);
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .logo {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 36px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        h1 {
+            color: #1a1a2e;
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            color: #6b7280;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 35px;
+            background: #f3f4f6;
+            padding: 6px;
+            border-radius: 14px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 14px 20px;
+            border: none;
+            background: transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: #6b7280;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .tab.active {
+            background: white;
+            color: #667eea;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .tab small {
+            font-size: 11px;
+            opacity: 0.8;
+            font-weight: 400;
+        }
+
+        .mode {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .mode.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .input-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: #374151;
+            font-weight: 600;
+            font-size: 14px;
+            letter-spacing: -0.2px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 20px;
+            z-index: 1;
+        }
+
+        input {
+            width: 100%;
+            padding: 16px 16px 16px 50px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 500;
+            color: #1f2937;
+            transition: all 0.3s;
+            background: #f9fafb;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        input::placeholder {
+            color: #9ca3af;
+            font-weight: 400;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-top: 10px;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+            letter-spacing: 0.3px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            display: none;
+            margin-top: 35px;
+            padding: 30px;
+            border-radius: 18px;
+            animation: slideUp 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        @keyframes slideUp {
+            from { 
+                opacity: 0; 
+                transform: translateY(30px);
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0);
+            }
+        }
+
+        .result.alcool {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            box-shadow: 0 15px 40px rgba(17, 153, 142, 0.4);
+        }
+
+        .result.gasolina {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            box-shadow: 0 15px 40px rgba(245, 87, 108, 0.4);
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .icon {
+            font-size: 44px;
+            animation: bounce 1s ease;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .result h2 {
+            font-size: 24px;
+            font-weight: 800;
+            margin: 0;
+            letter-spacing: -0.5px;
+        }
+
+        .result-cards {
+            display: grid;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .result-card {
+            background: rgba(255, 255, 255, 0.15);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            padding: 18px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .result-card-label {
+            font-size: 13px;
+            opacity: 0.9;
+            font-weight: 500;
+        }
+
+        .result-card-value {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .tip {
+            background: rgba(255, 255, 255, 0.15);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            padding: 18px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.7;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .tip strong {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+
+        .economy-highlight {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .economy-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+        }
+
+        .economy-item:first-child {
+            padding-top: 0;
+        }
+
+        .economy-label {
+            font-size: 14px;
+            opacity: 0.95;
+        }
+
+        .economy-value {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.3);
+            margin: 12px 0;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 30px 25px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .logo {
+                width: 60px;
+                height: 60px;
+                font-size: 30px;
+            }
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .footer p {
+            color: #9ca3af;
+            font-size: 12px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">⛽</div>
+            <h1>Gasolina ou Álcool?</h1>
+            <p class="subtitle">Descubra qual combustível é mais vantajoso</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchMode('simples')" type="button">
+                <div>🚀 Rápido</div>
+                <small>Regra dos 70%</small>
+            </button>
+            <button class="tab" onclick="switchMode('avancado')" type="button">
+                <div>📊 Avançado</div>
+                <small>Consumo real</small>
+            </button>
+        </div>
+
+        <!-- Modo Simples -->
+        <div id="simples" class="mode active">
+            <div class="input-group">
+                <label>Preço da Gasolina</label>
+                <div class="input-wrapper">
+                    <div class="input-icon">💵</div>
+                    <input type="number" id="preco-gasolina-s" step="0.01" placeholder="Ex: 5.89">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>Preço do Álcool</label>
+                <div class="input-wrapper">
+                    <div class="input-icon">💵</div>
+                    <input type="number" id="preco-alcool-s" step="0.01" placeholder="Ex: 3.99">
+                </div>
+            </div>
+
+            <button class="btn" onclick="calcularSimples(); return false;">Calcular Agora</button>
+        </div>
+
+        <!-- Modo Avançado -->
+        <div id="avancado" class="mode">
+            <div class="input-group">
+                <label>Preço da Gasolina</label>
+                <div class="input-wrapper">
+                    <div class="input-icon">💵</div>
+                    <input type="number" id="preco-gasolina-a" step="0.01" placeholder="Ex: 5.89">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>Preço do Álcool</label>
+                <div class="input-wrapper">
+                    <div class="input-icon">💵</div>
+                    <input type="number" id="preco-alcool-a" step="0.01" placeholder="Ex: 3.99">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>Consumo com Gasolina</label>
+                <div class="input-wrapper">
+                    <div class="input-icon">🚗</div>
+                    <input type="number" id="consumo-gasolina" step="0.1" placeholder="Ex: 12.5 km/l">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>Consumo com Álcool</label>
+                <div class="input-wrapper">
+                    <div class="input-icon">🚗</div>
+                    <input type="number" id="consumo-alcool" step="0.1" placeholder="Ex: 8.7 km/l">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>Quilometragem Mensal</label>
+                <div class="input-wrapper">
+                    <div class="input-icon">📍</div>
+                    <input type="number" id="km-mes" placeholder="Ex: 1000 km">
+                </div>
+            </div>
+
+            <button class="btn" onclick="calcularAvancado(); return false;">Calcular Agora</button>
+        </div>
+
+        <!-- Resultado -->
+        <div id="resultado" class="result"></div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>Criado por Caio Fernandes</p>
+        </div>
+    </div>
+
+    <script>
+        function switchMode(mode) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.mode').forEach(m => m.classList.remove('active'));
+            
+            // Encontra o botão clicado corretamente
+            const clickedButton = window.event.target.closest('.tab');
+            if (clickedButton) {
+                clickedButton.classList.add('active');
+            }
+            
+            document.getElementById(mode).classList.add('active');
+            
+            const resultado = document.getElementById('resultado');
+            resultado.classList.remove('show');
+            resultado.classList.remove('alcool');
+            resultado.classList.remove('gasolina');
+        }
+
+        function calcularSimples() {
+            const precoGasolina = parseFloat(document.getElementById('preco-gasolina-s').value);
+            const precoAlcool = parseFloat(document.getElementById('preco-alcool-s').value);
+
+            console.log('Gasolina:', precoGasolina, 'Álcool:', precoAlcool); // Debug
+
+            if (!precoGasolina || !precoAlcool || precoGasolina <= 0 || precoAlcool <= 0) {
+                alert('⚠️ Por favor, preencha todos os campos com valores válidos!');
+                return;
+            }
+
+            const relacao = precoAlcool / precoGasolina;
+            const percentual = (relacao * 100).toFixed(1);
+            const resultado = document.getElementById('resultado');
+
+            if (relacao <= 0.70) {
+                const economia = ((1 - relacao/0.70) * 100).toFixed(1);
+                resultado.className = 'result alcool show';
+                resultado.innerHTML = `
+                    <div class="result-header">
+                        <div class="icon">✨</div>
+                        <h2>Abasteça com Álcool<span class="badge">ECONOMIA</span></h2>
+                    </div>
+                    <div class="result-cards">
+                        <div class="result-card">
+                            <span class="result-card-label">Preço Gasolina</span>
+                            <span class="result-card-value">R$ ${precoGasolina.toFixed(2)}</span>
+                        </div>
+                        <div class="result-card">
+                            <span class="result-card-label">Preço Álcool</span>
+                            <span class="result-card-value">R$ ${precoAlcool.toFixed(2)}</span>
+                        </div>
+                        <div class="result-card">
+                            <span class="result-card-label">Relação Álcool/Gasolina</span>
+                            <span class="result-card-value">${percentual}%</span>
+                        </div>
+                    </div>
+                    <div class="tip">
+                        <strong>💡 Por que vale a pena?</strong>
+                        O álcool está ${percentual}% do preço da gasolina. Como o álcool rende aproximadamente 70% do que a gasolina rende, neste caso ele é mais vantajoso economicamente!
+                    </div>
+                `;
+            } else {
+                const diferenca = (percentual - 70).toFixed(1);
+                resultado.className = 'result gasolina show';
+                resultado.innerHTML = `
+                    <div class="result-header">
+                        <div class="icon">⛽</div>
+                        <h2>Abasteça com Gasolina<span class="badge">MELHOR</span></h2>
+                    </div>
+                    <div class="result-cards">
+                        <div class="result-card">
+                            <span class="result-card-label">Preço Gasolina</span>
+                            <span class="result-card-value">R$ ${precoGasolina.toFixed(2)}</span>
+                        </div>
+                        <div class="result-card">
+                            <span class="result-card-label">Preço Álcool</span>
+                            <span class="result-card-value">R$ ${precoAlcool.toFixed(2)}</span>
+                        </div>
+                        <div class="result-card">
+                            <span class="result-card-label">Relação Álcool/Gasolina</span>
+                            <span class="result-card-value">${percentual}%</span>
+                        </div>
+                    </div>
+                    <div class="tip">
+                        <strong>💡 Por que gasolina?</strong>
+                        O álcool está ${diferenca}% acima do limite vantajoso de 70%. Mesmo rendendo menos, a gasolina compensa mais financeiramente neste cenário.
+                    </div>
+                `;
+            }
+        }
+
+        function calcularAvancado() {
+            const precoGasolina = parseFloat(document.getElementById('preco-gasolina-a').value);
+            const precoAlcool = parseFloat(document.getElementById('preco-alcool-a').value);
+            const consumoGasolina = parseFloat(document.getElementById('consumo-gasolina').value);
+            const consumoAlcool = parseFloat(document.getElementById('consumo-alcool').value);
+            const kmMes = parseFloat(document.getElementById('km-mes').value);
+
+            console.log('Valores:', {precoGasolina, precoAlcool, consumoGasolina, consumoAlcool, kmMes}); // Debug
+
+            if (!precoGasolina || !precoAlcool || !consumoGasolina || !consumoAlcool || !kmMes) {
+                alert('⚠️ Por favor, preencha todos os campos!');
+                return;
+            }
+
+            if (precoGasolina <= 0 || precoAlcool <= 0 || consumoGasolina <= 0 || consumoAlcool <= 0 || kmMes <= 0) {
+                alert('⚠️ Todos os valores devem ser maiores que zero!');
+                return;
+            }
+
+            const custoKmGasolina = precoGasolina / consumoGasolina;
+            const custoKmAlcool = precoAlcool / consumoAlcool;
+            const resultado = document.getElementById('resultado');
+
+            if (custoKmAlcool < custoKmGasolina) {
+                const economia = custoKmGasolina - custoKmAlcool;
+                const economiaMensal = economia * kmMes;
+                const economiaAnual = economiaMensal * 12;
+                const percentualEconomia = ((economia / custoKmGasolina) * 100).toFixed(1);
+
+                resultado.className = 'result alcool show';
+                resultado.innerHTML = `
+                    <div class="result-header">
+                        <div class="icon">✨</div>
+                        <h2>Abasteça com Álcool<span class="badge">-${percentualEconomia}%</span></h2>
+                    </div>
+                    <div class="result-cards">
+                        <div class="result-card">
+                            <span class="result-card-label">Custo/km Gasolina</span>
+                            <span class="result-card-value">R$ ${custoKmGasolina.toFixed(3)}</span>
+                        </div>
+                        <div class="result-card">
+                            <span class="result-card-label">Custo/km Álcool</span>
+                            <span class="result-card-value">R$ ${custoKmAlcool.toFixed(3)}</span>
+                        </div>
+                        <div class="result-card">
+                            <span class="result-card-label">Economia por km</span>
+                            <span class="result-card-value">R$ ${economia.toFixed(3)}</span>
+                        </div>
+                    </div>
+                    <div class="tip">
+                        <strong>💰 Projeção de Economia</strong>
+                        <div class="economy-highlight">
+                            <div class="economy-item">
+                                <span class="economy-label">Economia Mensal</span>
+                                <span class="economy-value">R$ ${economiaMensal.toFixed(2)}</span>
+                            </div>
+                            <div class="divider"></div>
+                            <div class="economy-item">
+                                <span class="economy-label">Economia Anual</span>
+                                <span class="economy-value">R$ ${economiaAnual.toFixed(2)}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                const economia = custoKmAlcool - custoKmGasolina;
+                const economiaMensal = economia * kmMes;
+                const economiaAnual = economiaMensal * 12;
+                const percentualEconomia = ((economia / custoKmAlcool) * 100).toFixed(1);
+
+                resultado.className = 'result gasolina show';
+                resultado.innerHTML = `
+                    <div class="result-header">
+                        <div class="icon">⛽</div>
+                        <h2>Abasteça com Gasolina<span class="badge">-${percentualEconomia}%</span></h2>
+                    </div>
+                    <div class="result-cards">
+                        <div class="result-card">
+                            <span class="result-card-label">Custo/km Gasolina</span>
+                            <span class="result-card-value">R$ ${custoKmGasolina.toFixed(3)}</span>
+                        </div>
+                        <div class="result-card">
+                            <span class="result-card-label">Custo/km Álcool</span>
+                            <span class="result-card-value">R$ ${custoKmAlcool.toFixed(3)}</span>
+                        </div>
+                        <div class="result-card">
+                            <span class="result-card-label">Economia por km</span>
+                            <span class="result-card-value">R$ ${economia.toFixed(3)}</span>
+                        </div>
+                    </div>
+                    <div class="tip">
+                        <strong>💰 Projeção de Economia</strong>
+                        <div class="economy-highlight">
+                            <div class="economy-item">
+                                <span class="economy-label">Economia Mensal</span>
+                                <span class="economy-value">R$ ${economiaMensal.toFixed(2)}</span>
+                            </div>
+                            <div class="divider"></div>
+                            <div class="economy-item">
+                                <span class="economy-label">Economia Anual</span>
+                                <span class="economy-value">R$ ${economiaAnual.toFixed(2)}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
